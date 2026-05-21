@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Chess - 国际象棋</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- 错误提示 -->
+    <div id="error-toast"></div>
+
+    <!-- 主应用容器 -->
+    <div id="app">
+        <!-- 左侧栏 -->
+        <div class="sidebar sidebar-left">
+            <!-- 难度选择 -->
+            <div class="card" id="difficulty-selector">
+                <div class="card-title">难度等级</div>
+            </div>
+
+            <!-- 游戏控制 -->
+            <div class="card">
+                <div class="card-title">游戏控制</div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <button id="new-game-btn" class="btn btn-primary">新游戏</button>
+                    <button id="resign-btn" class="btn btn-secondary">认输</button>
+                </div>
+            </div>
+
+            <!-- 游戏状态 -->
+            <div class="card" id="game-status">
+                <div class="card-title">游戏状态</div>
+                <div id="turn-indicator" style="font-size:13px; color: #a0a0b0; margin-bottom: 8px;">⚪ 白方走棋</div>
+                <div class="status-text status-active" id="status-text">游戏中</div>
+                <div class="status-detail" id="status-detail"></div>
+                <div id="ai-thinking">
+                    <span>AI思考中</span>
+                    <span class="thinking-dot"></span>
+                    <span class="thinking-dot"></span>
+                    <span class="thinking-dot"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 棋盘 -->
+        <div id="board-container">
+            <div id="board"></div>
+        </div>
+
+        <!-- 右侧栏 -->
+        <div class="sidebar sidebar-right">
+            <!-- 被吃棋子 -->
+            <div class="card">
+                <div class="card-title">被吃棋子</div>
+                <div style="font-size: 12px; color: #a0a0b0; margin-bottom: 4px;">⚫ 黑方吃:</div>
+                <div class="captured-pieces" id="captured-by-black"></div>
+                <div style="font-size: 12px; color: #a0a0b0; margin-top: 8px; margin-bottom: 4px;">⚪ 白方吃:</div>
+                <div class="captured-pieces" id="captured-by-white"></div>
+            </div>
+
+            <!-- 走法历史 -->
+            <div class="card">
+                <div class="card-title">走法记录</div>
+                <div id="move-history"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载JS脚本 -->
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/board.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

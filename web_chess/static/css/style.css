@@ -1,0 +1,573 @@
+/* ============================================================
+   国际象棋Web游戏 - 样式表
+   ============================================================
+   设计原则：简洁、现代、响应式
+   ============================================================ */
+
+/* ============================================================
+   全局样式与CSS变量
+   ============================================================ */
+:root {
+    /* 棋盘颜色 */
+    --light-square: #f0d9b5;
+    --dark-square: #b58863;
+    --board-border: #6b4c2a;
+
+    /* 高亮颜色 */
+    --highlight-last-move: rgba(255, 255, 0, 0.4);
+    --highlight-selected: rgba(0, 128, 255, 0.4);
+    --highlight-legal-dot: rgba(0, 0, 0, 0.25);
+    --highlight-check: rgba(255, 0, 0, 0.5);
+    --highlight-premove: rgba(255, 255, 0, 0.3);
+
+    /* 主题颜色 */
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --bg-card: #0f3460;
+    --text-primary: #e8e8e8;
+    --text-secondary: #a0a0b0;
+    --accent: #e94560;
+    --accent-hover: #ff6b81;
+    --success: #2ecc71;
+
+    /* 尺寸 */
+    --board-size: min(82vw, 80vh, 720px);
+    --sidebar-width: 280px;
+
+    /* 字体 */
+    --font-main: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-chess: 'Segoe UI', 'Arial Unicode MS', sans-serif;
+}
+
+/* ============================================================
+   基础重置
+   ============================================================ */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-main);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ============================================================
+   应用容器
+   ============================================================ */
+#app {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 24px;
+    min-height: 100vh;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* ============================================================
+   侧边栏
+   ============================================================ */
+.sidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.sidebar-left {
+    align-items: flex-end;
+}
+
+.sidebar-right {
+    align-items: flex-start;
+}
+
+/* ============================================================
+   卡片组件
+   ============================================================ */
+.card {
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    padding: 16px;
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ============================================================
+   棋盘容器
+   ============================================================ */
+#board-container {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#board {
+    width: var(--board-size);
+    height: var(--board-size);
+    border: 3px solid var(--board-border);
+    border-radius: 4px;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    user-select: none;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* ============================================================
+   棋盘格子
+   ============================================================ */
+.square {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    font-size: calc(var(--board-size) / 10);
+    transition: background-color 0.15s ease;
+}
+
+.square.light {
+    background-color: var(--light-square);
+}
+
+.square.dark {
+    background-color: var(--dark-square);
+}
+
+.square.highlight-last {
+    background-color: var(--highlight-last-move);
+}
+
+.square.highlight-selected {
+    background-color: var(--highlight-selected) !important;
+}
+
+.square.highlight-check {
+    background-color: var(--highlight-check) !important;
+}
+
+.square.highlight-premove {
+    background-color: var(--highlight-premove);
+}
+
+/* ============================================================
+   合法走法指示点
+   ============================================================ */
+.legal-move-indicator {
+    position: absolute;
+    width: 28%;
+    height: 28%;
+    border-radius: 50%;
+    background: var(--highlight-legal-dot);
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* 吃子指示器（环形） */
+.legal-capture-indicator {
+    position: absolute;
+    width: 90%;
+    height: 90%;
+    border-radius: 50%;
+    border: 5px solid var(--highlight-legal-dot);
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* ============================================================
+   棋子样式
+   ============================================================ */
+.piece {
+    font-family: var(--font-chess);
+    cursor: grab;
+    z-index: 3;
+    line-height: 1;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: transform 0.1s ease;
+}
+
+.piece-white {
+    color: #fff;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+}
+
+.piece-black {
+    color: #1a1a1a;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+}
+
+.square:hover .piece {
+    transform: scale(1.05);
+}
+
+/* ============================================================
+   坐标标签
+   ============================================================ */
+.coord-label {
+    position: absolute;
+    font-size: 10px;
+    font-weight: 600;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.coord-file {
+    bottom: 2px;
+    right: 3px;
+}
+
+.coord-rank {
+    top: 3px;
+    left: 3px;
+}
+
+.square.light .coord-label {
+    color: var(--dark-square);
+}
+
+.square.dark .coord-label {
+    color: var(--light-square);
+}
+
+/* ============================================================
+   难度选择器
+   ============================================================ */
+#difficulty-selector {
+    width: 100%;
+}
+
+.difficulty-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+}
+
+.difficulty-btn {
+    padding: 8px 0;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+
+.difficulty-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--accent);
+}
+
+.difficulty-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+}
+
+.difficulty-btn .level-num {
+    display: block;
+    font-size: 16px;
+}
+
+.difficulty-btn .level-name {
+    display: block;
+    font-size: 9px;
+    opacity: 0.7;
+    margin-top: 2px;
+}
+
+/* ============================================================
+   游戏控制按钮
+   ============================================================ */
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    width: 100%;
+    text-align: center;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* ============================================================
+   游戏状态显示
+   ============================================================ */
+#game-status {
+    text-align: center;
+}
+
+.status-text {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.status-detail {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.status-active {
+    color: var(--success);
+}
+
+.status-check {
+    color: #f39c12;
+}
+
+.status-checkmate,
+.status-lose {
+    color: var(--accent);
+}
+
+.status-win {
+    color: var(--success);
+}
+
+.status-draw {
+    color: var(--text-secondary);
+}
+
+/* ============================================================
+   AI思考动画
+   ============================================================ */
+#ai-thinking {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+#ai-thinking.visible {
+    display: flex;
+}
+
+.thinking-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--text-secondary);
+    border-radius: 50%;
+    animation: thinking-bounce 1.4s infinite ease-in-out both;
+}
+
+.thinking-dot:nth-child(1) { animation-delay: -0.32s; }
+.thinking-dot:nth-child(2) { animation-delay: -0.16s; }
+.thinking-dot:nth-child(3) { animation-delay: 0s; }
+
+@keyframes thinking-bounce {
+    0%, 80%, 100% { transform: scale(0); }
+    40% { transform: scale(1); }
+}
+
+/* ============================================================
+   走法历史
+   ============================================================ */
+#move-history {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.move-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+
+.move-number {
+    color: var(--text-secondary);
+    font-size: 12px;
+    min-width: 28px;
+    text-align: right;
+    padding: 2px 4px;
+}
+
+.move-item {
+    font-size: 13px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    cursor: default;
+}
+
+.move-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.move-item.player-move {
+    color: var(--text-primary);
+}
+
+.move-item.ai-move {
+    color: var(--accent);
+}
+
+/* 滚动条样式 */
+#move-history::-webkit-scrollbar {
+    width: 4px;
+}
+
+#move-history::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 2px;
+}
+
+/* ============================================================
+   被吃棋子显示
+   ============================================================ */
+.captured-pieces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    min-height: 28px;
+}
+
+.captured-piece {
+    font-size: 18px;
+    opacity: 0.7;
+}
+
+/* ============================================================
+   ELO/分数显示
+   ============================================================ */
+.elo-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.elo-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.elo-value {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* ============================================================
+   错误提示
+   ============================================================ */
+#error-toast {
+    display: none;
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 1000;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    animation: toast-in 0.3s ease;
+}
+
+#error-toast.visible {
+    display: block;
+}
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ============================================================
+   响应式设计
+   ============================================================ */
+@media (max-width: 900px) {
+    #app {
+        flex-direction: column;
+        align-items: center;
+        padding: 16px;
+        gap: 16px;
+    }
+
+    .sidebar {
+        width: 100%;
+        max-width: var(--board-size);
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .sidebar > .card {
+        flex: 1;
+        min-width: 120px;
+    }
+}
+
+@media (max-width: 480px) {
+    :root {
+        --board-size: min(96vw, 450px);
+    }
+
+    #app {
+        padding: 8px;
+        gap: 12px;
+    }
+
+    .sidebar {
+        gap: 8px;
+    }
+
+    .sidebar > .card {
+        min-width: 100%;
+    }
+
+    .difficulty-btn {
+        font-size: 10px;
+        padding: 6px 0;
+    }
+
+    .difficulty-btn .level-num {
+        font-size: 14px;
+    }
+}
